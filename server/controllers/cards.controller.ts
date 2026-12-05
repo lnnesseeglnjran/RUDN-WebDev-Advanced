@@ -2,8 +2,14 @@ import type { Request, Response } from "express";
 import { getAllCards, createCard, deleteCard } from "../services/cards.service.ts";
 
 export async function getCards(req: Request, res: Response): Promise<void> {
-  const cards = await getAllCards();
-  res.json(cards);
+  try {
+    const hideDone = req.query.hideDone === "true";
+    const cards = await getAllCards(hideDone);
+    res.json(cards);
+  } catch (error) {
+    console.error("Ошибка при получении карточек:", error);
+    res.status(500).json({ error: "Внутренняя ошибка сервера" });
+  }
 }
 
 export async function createCardHandler(req: Request, res: Response): Promise<void> {
@@ -12,12 +18,10 @@ export async function createCardHandler(req: Request, res: Response): Promise<vo
 }
 
 export async function deleteCardHandler(req: Request, res: Response): Promise<void> {
-  // --- ВОТ ЭТА ПРОВЕРКА ---
   if (isNaN(Number(req.params.id))) {
     res.status(400).json({ error: "ID карточки должен быть числом" });
     return;
   }
-  // ------------------------
 
   const deleted = await deleteCard(req.params.id);
   if (!deleted) {
