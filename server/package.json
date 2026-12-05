@@ -5,7 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch index.ts",
+    "dev": "node --env-file=.env --watch index.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "db:reset": "sh -c 'set -a && . ./.env && psql \"$DATABASE_URL\" -f db/schema.sql -f db/seed.sql'"
   },
