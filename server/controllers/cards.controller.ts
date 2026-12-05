@@ -12,6 +12,13 @@ export async function createCardHandler(req: Request, res: Response): Promise<vo
 }
 
 export async function deleteCardHandler(req: Request, res: Response): Promise<void> {
+  // --- ВОТ ЭТА ПРОВЕРКА ---
+  if (isNaN(Number(req.params.id))) {
+    res.status(400).json({ error: "ID карточки должен быть числом" });
+    return;
+  }
+  // ------------------------
+
   const deleted = await deleteCard(req.params.id);
   if (!deleted) {
     res.status(404).json({ error: "Карточка не найдена" });
