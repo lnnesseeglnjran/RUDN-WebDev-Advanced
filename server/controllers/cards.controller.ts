@@ -1,5 +1,10 @@
 import type { Request, Response } from "express";
-import { getAllCards, createCard, deleteCard } from "../services/cards.service.ts";
+import {
+  getAllCards,
+  createCard,
+  deleteCard,
+  toggleCardDone,
+} from "../services/cards.service.ts";
 
 export async function getCards(req: Request, res: Response): Promise<void> {
   try {
@@ -17,6 +22,27 @@ export async function createCardHandler(req: Request, res: Response): Promise<vo
   res.status(201).json(card);
 }
 
+export async function toggleCardDoneHandler(req: Request, res: Response): Promise<void> {
+  if (isNaN(Number(req.params.id))) {
+    res.status(400).json({ error: "ID карточки должен быть числом" });
+    return;
+  }
+
+  const { isDone } = req.body ?? {};
+  if (typeof isDone !== "boolean") {
+    res.status(400).json({ error: "Поле isDone должно быть boolean" });
+    return;
+  }
+
+  const updated = await toggleCardDone(req.params.id, isDone);
+  if (!updated) {
+    res.status(404).json({ error: "Карточка не найдена" });
+    return;
+  }
+
+  res.json(updated);
+}
+
 export async function deleteCardHandler(req: Request, res: Response): Promise<void> {
   if (isNaN(Number(req.params.id))) {
     res.status(400).json({ error: "ID карточки должен быть числом" });
@@ -28,5 +54,6 @@ export async function deleteCardHandler(req: Request, res: Response): Promise<vo
     res.status(404).json({ error: "Карточка не найдена" });
     return;
   }
+
   res.status(204).send();
 }
